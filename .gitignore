@@ -1,7 +1,4 @@
-@"
 node_modules/
 .next/
-placement_management_system/
 .env
 .env.local
-"@ | Set-Content .gitignore

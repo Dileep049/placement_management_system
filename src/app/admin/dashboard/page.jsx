@@ -1,96 +1,152 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-export default function AdminDashboard() {
-  // Placeholder data for the UI
-  const stats = [
-    { title: 'Total Students', value: '845', trend: '+12%', color: 'bg-blue-500' },
-    { title: 'Placed Students', value: '312', trend: '+4%', color: 'bg-green-500' },
-    { title: 'Active Drives', value: '8', trend: '2 new', color: 'bg-purple-500' },
-    { title: 'Companies Visited', value: '45', trend: '+15%', color: 'bg-orange-500' },
-  ];
+export default function AdminDashboardPage() {
+  const [stats, setStats] = useState({
+    totalStudents: 0,
+    activeDrives: 8,
+    partnerCompanies: 24,
+    placedStudents: 142,
+  });
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const recentDrives = [
-    { id: 1, company: 'TechCorp Solutions', role: 'Software Engineer', date: 'Oct 24, 2026', status: 'Active' },
-    { id: 2, company: 'InnovateX', role: 'Data Analyst', date: 'Oct 26, 2026', status: 'Upcoming' },
-    { id: 3, company: 'CloudNet Systems', role: 'DevOps Engineer', date: 'Oct 20, 2026', status: 'Completed' },
-    { id: 4, company: 'Alpha Finance', role: 'Financial Analyst', date: 'Nov 02, 2026', status: 'Upcoming' },
-  ];
+  useEffect(() => {
+    async function fetchDashboardData() {
+      try {
+        const res = await fetch('/api/admin/students');
+        if (res.ok) {
+          const data = await res.json();
+          if (data.students) {
+            setStudents(data.students.slice(0, 5)); // show latest 5
+            setStats((prev) => ({ ...prev, totalStudents: data.students.length }));
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch dashboard stats:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchDashboardData();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
-            <p className="text-gray-500 mt-1">Welcome back, Placement Officer.</p>
-          </div>
-          <Link 
-            href="/admin/drives" 
-            className="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition-colors shadow-sm"
+    <div className="space-y-8">
+      {/* Top Welcome Banner */}
+      <div className="bg-gradient-to-r from-blue-900/40 via-indigo-900/30 to-slate-900 border border-blue-500/20 p-8 rounded-3xl relative overflow-hidden">
+        <div className="relative z-10">
+          <h1 className="text-3xl font-extrabold text-white tracking-tight">Admin Overview</h1>
+          <p className="text-slate-300 text-sm mt-2 max-w-xl">
+            Welcome to the Placement Cell Administration Portal. Monitor student registrations, manage drive applications, and track campus placement statistics.
+          </p>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-4 relative z-10">
+          <Link
+            href="/admin/students/add"
+            className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/30 transition flex items-center gap-2"
           >
-            + Create New Drive
+            <span>➕</span> Add New Student
+          </Link>
+          <Link
+            href="/admin/placement-drives"
+            className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold border border-slate-700 transition flex items-center gap-2"
+          >
+            <span>🚀</span> Create Placement Drive
+          </Link>
+        </div>
+      </div>
+
+      {/* Analytics Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Total Registered Students</span>
+            <span className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">🎓</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">{loading ? '...' : stats.totalStudents}</p>
+          <p className="text-xs text-emerald-400 mt-2">↑ Active accounts</p>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Ongoing Drives</span>
+            <span className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">🚀</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">{stats.activeDrives}</p>
+          <p className="text-xs text-indigo-400 mt-2">Active recruitment process</p>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Partner Companies</span>
+            <span className="p-2.5 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20">🏢</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">{stats.partnerCompanies}</p>
+          <p className="text-xs text-purple-400 mt-2">Tier-1 & MNC recruiters</p>
+        </div>
+
+        <div className="bg-slate-900/80 border border-slate-800 p-6 rounded-2xl">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Placed Candidates</span>
+            <span className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">🏆</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">{stats.placedStudents}</p>
+          <p className="text-xs text-emerald-400 mt-2">Placed this academic year</p>
+        </div>
+      </div>
+
+      {/* Recent Registered Students Table */}
+      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h2 className="text-xl font-bold text-white">Recently Enrolled Students</h2>
+            <p className="text-slate-400 text-xs mt-0.5">Students added by administrator</p>
+          </div>
+          <Link href="/admin/students" className="text-sm font-medium text-blue-400 hover:underline">
+            View All Students →
           </Link>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat, index) => (
-            <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex items-center justify-between hover:shadow-md transition-shadow">
-              <div>
-                <p className="text-sm font-medium text-gray-500">{stat.title}</p>
-                <p className="text-3xl font-bold text-gray-900 mt-2">{stat.value}</p>
-              </div>
-              <div className="text-right">
-                <span className={`inline-block w-3 h-3 rounded-full ${stat.color} mb-4`}></span>
-                <p className="text-sm font-medium text-green-600">{stat.trend}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Recent Drives Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-gray-900">Recent Placement Drives</h3>
-            <Link href="/admin/drives" className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-              View all
+        {loading ? (
+          <div className="py-12 text-center text-slate-500">Loading student directory...</div>
+        ) : students.length === 0 ? (
+          <div className="py-12 text-center text-slate-400">
+            <p>No students registered yet.</p>
+            <Link href="/admin/students/add" className="inline-block mt-3 text-sm text-blue-400 hover:underline">
+              Add your first student account
             </Link>
           </div>
+        ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
+            <table className="w-full text-left text-sm text-slate-300">
+              <thead className="bg-slate-800/60 text-slate-400 uppercase text-xs font-semibold">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                  <th className="px-4 py-3 rounded-l-xl">Name</th>
+                  <th className="px-4 py-3">Email</th>
+                  <th className="px-4 py-3">Roll No</th>
+                  <th className="px-4 py-3">Branch</th>
+                  <th className="px-4 py-3 rounded-r-xl">Joined Date</th>
                 </tr>
               </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {recentDrives.map((drive) => (
-                  <tr key={drive.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{drive.company}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.role}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.date}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                        ${drive.status === 'Active' ? 'bg-green-100 text-green-800' : 
-                          drive.status === 'Upcoming' ? 'bg-blue-100 text-blue-800' : 
-                          'bg-gray-100 text-gray-800'}`}>
-                        {drive.status}
-                      </span>
+              <tbody className="divide-y divide-slate-800/50">
+                {students.map((student) => (
+                  <tr key={student._id} className="hover:bg-slate-800/40 transition">
+                    <td className="px-4 py-3.5 font-medium text-white">{student.name}</td>
+                    <td className="px-4 py-3.5 text-slate-400">{student.email}</td>
+                    <td className="px-4 py-3.5 font-mono text-xs">{student.rollNo || 'N/A'}</td>
+                    <td className="px-4 py-3.5">{student.branch || 'CSE'}</td>
+                    <td className="px-4 py-3.5 text-slate-400 text-xs">
+                      {new Date(student.createdAt).toLocaleDateString()}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
-
+        )}
       </div>
     </div>
   );

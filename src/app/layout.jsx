@@ -1,24 +1,16 @@
-import { AuthProvider } from '../context/AuthContext';
-import Navbar from '../components/Navbar';
-import './globals.css';
+import { AuthProvider } from "../context/AuthContext";
+import "./globals.css";
 
 export const metadata = {
-  title: 'Placement Preparation Portal',
-  description: 'College placement management system for students and recruiters',
+  title: "Placement Preparation Portal",
 };
 
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+      <body>
         <AuthProvider>
-          {/* Top Navigation */}
-          <Navbar />
-          
-          {/* Main Content Area without Sidebar */}
-          <main className="flex-grow">
-            {children}
-          </main>
+          {children}
         </AuthProvider>
       </body>
     </html>

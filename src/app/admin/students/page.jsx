@@ -1,156 +1,114 @@
-// src/app/admin/students/page.jsx
 'use client';
 
-import React, { useState } from 'react';
-
-// Mock Data for All Students
-const ALL_STUDENTS = [
-  { id: 1, name: 'Rahul Sharma', roll: '2022CSE001', branch: 'CSE', cgpa: '8.75', status: 'Placed' },
-  { id: 2, name: 'Priya Patel', roll: '2022CSE042', branch: 'CSE', cgpa: '9.20', status: 'Unplaced' },
-  { id: 3, name: 'Amit Kumar', roll: '2022ECE015', branch: 'ECE', cgpa: '7.80', status: 'Unplaced' },
-];
-
-// Mock Data for Pending Approvals (Marks/CGPA updates)
-const PENDING_APPROVALS = [
-  { 
-    id: 101, 
-    studentName: 'Rahul Sharma', 
-    roll: '2022CSE001', 
-    updateType: 'CGPA & Marks Update',
-    oldCgpa: '8.50',
-    newCgpa: '8.75',
-    document: 'Semester_6_Memo.pdf',
-    date: 'Jul 24, 2026'
-  }
-];
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
 
 export default function AdminStudentsPage() {
-  const [activeTab, setActiveTab] = useState('Directory'); // 'Directory' or 'Approvals'
-  const [approvals, setApprovals] = useState(PENDING_APPROVALS);
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const handleApprove = (id) => {
-    alert('Document verified! CGPA update approved.');
-    setApprovals(approvals.filter(app => app.id !== id));
-  };
+  useEffect(() => {
+    fetchStudents();
+  }, []);
 
-  const handleReject = (id) => {
-    alert('Update rejected. Notification sent to student.');
-    setApprovals(approvals.filter(app => app.id !== id));
-  };
+  async function fetchStudents() {
+    try {
+      const res = await fetch('/api/admin/students');
+      if (res.ok) {
+        const data = await res.json();
+        setStudents(data.students || []);
+      }
+    } catch (err) {
+      console.error('Error fetching students:', err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const filteredStudents = students.filter(
+    (s) =>
+      s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      s.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (s.rollNo && s.rollNo.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
 
   return (
-    <div className="p-6 max-w-7xl mx-auto text-gray-800 font-sans">
-      
-      {/* Header */}
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">Students Management</h1>
-        <p className="text-gray-500 mt-1">Manage student directory and verify academic profile updates.</p>
-      </header>
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Student Management</h1>
+          <p className="text-slate-400 text-sm mt-0.5">
+            Manage student accounts and view registered candidates
+          </p>
+        </div>
 
-      {/* Tabs */}
-      <div className="flex gap-4 border-b border-gray-200 mb-6">
-        <button
-          onClick={() => setActiveTab('Directory')}
-          className={`pb-2 px-4 text-sm font-medium transition-colors ${
-            activeTab === 'Directory' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
+        <Link
+          href="/admin/students/add"
+          className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/30 transition flex items-center gap-2"
         >
-          All Students
-        </button>
-        <button
-          onClick={() => setActiveTab('Approvals')}
-          className={`pb-2 px-4 text-sm font-medium transition-colors flex items-center gap-2 ${
-            activeTab === 'Approvals' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-gray-500 hover:text-gray-700'
-          }`}
-        >
-          Pending Approvals
-          {approvals.length > 0 && (
-            <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full">{approvals.length}</span>
-          )}
-        </button>
+          <span>➕</span> Add Student
+        </Link>
       </div>
 
-      {/* Tab Content: Directory */}
-      {activeTab === 'Directory' && (
-        <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500 font-semibold">
-                <th className="px-6 py-4">Name / Roll No</th>
-                <th className="px-6 py-4">Branch</th>
-                <th className="px-6 py-4">CGPA</th>
-                <th className="px-6 py-4">Status</th>
-                <th className="px-6 py-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {ALL_STUDENTS.map((student) => (
-                <tr key={student.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4">
-                    <div className="font-bold text-gray-900">{student.name}</div>
-                    <div className="text-sm text-gray-500">{student.roll}</div>
-                  </td>
-                  <td className="px-6 py-4 text-sm">{student.branch}</td>
-                  <td className="px-6 py-4 font-medium">{student.cgpa}</td>
-                  <td className="px-6 py-4">
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      student.status === 'Placed' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
-                    }`}>
-                      {student.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">View Profile</button>
-                  </td>
+      {/* Search Input */}
+      <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+        <input
+          type="text"
+          placeholder="Search by student name, email, or roll number..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          className="w-full px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+        />
+      </div>
+
+      {/* Students Directory */}
+      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6">
+        {loading ? (
+          <div className="py-12 text-center text-slate-500">Loading student directory...</div>
+        ) : filteredStudents.length === 0 ? (
+          <div className="py-12 text-center text-slate-400">
+            <p className="text-base font-medium text-slate-300">No students found</p>
+            <p className="text-sm text-slate-500 mt-1">
+              {searchTerm ? 'Try adjusting your search query' : 'Click "Add Student" above to enroll candidates.'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-slate-300">
+              <thead className="bg-slate-800/80 text-slate-400 uppercase text-xs font-semibold">
+                <tr>
+                  <th className="px-4 py-3.5 rounded-l-xl">Student Name</th>
+                  <th className="px-4 py-3.5">Email</th>
+                  <th className="px-4 py-3.5">Roll Number</th>
+                  <th className="px-4 py-3.5">Branch</th>
+                  <th className="px-4 py-3.5">CGPA</th>
+                  <th className="px-4 py-3.5 rounded-r-xl">Registered On</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Tab Content: Approvals */}
-      {activeTab === 'Approvals' && (
-        <div className="space-y-4">
-          {approvals.length > 0 ? (
-            approvals.map((req) => (
-              <div key={req.id} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <h3 className="text-lg font-bold text-gray-900">{req.studentName}</h3>
-                    <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">{req.roll}</span>
-                  </div>
-                  <p className="text-sm font-medium text-blue-600 mb-1">{req.updateType}</p>
-                  <p className="text-sm text-gray-600">Requested to change CGPA from <span className="font-bold line-through text-red-500">{req.oldCgpa}</span> to <span className="font-bold text-green-600">{req.newCgpa}</span></p>
-                  <p className="text-xs text-gray-400 mt-2">Requested on: {req.date}</p>
-                </div>
-
-                <div className="flex flex-col gap-3 min-w-[200px]">
-                  <button className="flex items-center justify-center gap-2 bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors border border-gray-300">
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" /></svg>
-                    View Memo Document
-                  </button>
-                  <div className="flex gap-2">
-                    <button onClick={() => handleApprove(req.id)} className="flex-1 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                      Approve
-                    </button>
-                    <button onClick={() => handleReject(req.id)} className="flex-1 bg-red-100 hover:bg-red-200 text-red-700 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
-                      Reject
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="bg-white p-12 rounded-xl border border-gray-200 text-center">
-              <div className="text-4xl mb-4">✅</div>
-              <h3 className="text-lg font-medium text-gray-900">All Caught Up!</h3>
-              <p className="text-gray-500 text-sm mt-1">There are no pending profile update requests from students.</p>
-            </div>
-          )}
-        </div>
-      )}
-
+              </thead>
+              <tbody className="divide-y divide-slate-800/50">
+                {filteredStudents.map((s) => (
+                  <tr key={s._id} className="hover:bg-slate-800/40 transition">
+                    <td className="px-4 py-4 font-semibold text-white flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center text-xs font-bold">
+                        {s.name.charAt(0).toUpperCase()}
+                      </div>
+                      {s.name}
+                    </td>
+                    <td className="px-4 py-4 text-slate-300">{s.email}</td>
+                    <td className="px-4 py-4 font-mono text-xs text-slate-400">{s.rollNo || 'N/A'}</td>
+                    <td className="px-4 py-4 text-slate-300">{s.branch || 'Computer Science'}</td>
+                    <td className="px-4 py-4 text-emerald-400 font-medium">{s.cgpa || '8.5'}</td>
+                    <td className="px-4 py-4 text-slate-400 text-xs">
+                      {new Date(s.createdAt).toLocaleDateString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

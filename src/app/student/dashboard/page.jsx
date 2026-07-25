@@ -1,91 +1,127 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
-export default function StudentDashboard() {
-  // Placeholder data for the UI
-  const stats = [
-    { title: 'Total Applications', value: '12', color: 'bg-blue-500' },
-    { title: 'Shortlisted', value: '4', color: 'bg-purple-500' },
-    { title: 'Interviews Pending', value: '2', color: 'bg-orange-500' },
-    { title: 'Offers Received', value: '0', color: 'bg-green-500' },
-  ];
+export default function StudentDashboardPage() {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-  const upcomingDrives = [
-    { id: 1, company: 'TechCorp Solutions', role: 'Software Engineer', date: 'Oct 24, 2026', deadline: 'Oct 22, 2026' },
-    { id: 2, company: 'InnovateX', role: 'Data Analyst', date: 'Oct 26, 2026', deadline: 'Oct 24, 2026' },
-    { id: 3, company: 'Alpha Finance', role: 'Financial Analyst', date: 'Nov 02, 2026', deadline: 'Oct 30, 2026' },
-  ];
+  useEffect(() => {
+    async function fetchMe() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data.user);
+        }
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchMe();
+  }, []);
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        
-        {/* Header Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900">Student Dashboard</h1>
-            <p className="text-gray-500 mt-1">Track your placement journey and upcoming opportunities.</p>
+    <div className="space-y-8">
+      {/* Student Welcome Banner */}
+      <div className="bg-gradient-to-r from-emerald-900/40 via-teal-900/30 to-slate-900 border border-emerald-500/20 p-8 rounded-3xl relative overflow-hidden">
+        <div className="relative z-10">
+          <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            Student Portal
+          </span>
+          <h1 className="text-3xl font-extrabold text-white tracking-tight mt-3">
+            Welcome back, {user ? user.name : 'Student'}!
+          </h1>
+          <p className="text-slate-300 text-sm mt-2 max-w-xl">
+            Track upcoming campus recruitment drives, practice coding challenges, and update your placement resume.
+          </p>
+        </div>
+      </div>
+
+      {/* Quick Action Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <Link
+          href="/student/placement-drives"
+          className="bg-slate-900 border border-slate-800 p-6 rounded-2xl hover:border-emerald-500/50 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Eligible Drives</span>
+            <span className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 group-hover:scale-110 transition">🚀</span>
           </div>
-          <Link 
-            href="/student/profile" 
-            className="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors shadow-sm"
-          >
-            Update Profile
-          </Link>
-        </div>
+          <p className="text-3xl font-bold text-white mt-4">6</p>
+          <p className="text-xs text-emerald-400 mt-2">Open for application</p>
+        </Link>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {stats.map((stat, index) => (
-            <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col justify-center hover:shadow-md transition-shadow">
-              <div className="flex items-center gap-3 mb-2">
-                <span className={`w-3 h-3 rounded-full ${stat.color}`}></span>
-                <p className="text-sm font-medium text-gray-500">{stat.title}</p>
-              </div>
-              <p className="text-3xl font-bold text-gray-900">{stat.value}</p>
+        <Link
+          href="/student/assessments"
+          className="bg-slate-900 border border-slate-800 p-6 rounded-2xl hover:border-emerald-500/50 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Pending Tests</span>
+            <span className="p-2.5 rounded-xl bg-teal-500/10 text-teal-400 group-hover:scale-110 transition">📝</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">2</p>
+          <p className="text-xs text-teal-400 mt-2">Aptitude & Coding assessment</p>
+        </Link>
+
+        <Link
+          href="/student/study-materials"
+          className="bg-slate-900 border border-slate-800 p-6 rounded-2xl hover:border-emerald-500/50 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Study Resources</span>
+            <span className="p-2.5 rounded-xl bg-blue-500/10 text-blue-400 group-hover:scale-110 transition">📚</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">24</p>
+          <p className="text-xs text-blue-400 mt-2">PDF Guides & Roadmaps</p>
+        </Link>
+
+        <Link
+          href="/student/notifications"
+          className="bg-slate-900 border border-slate-800 p-6 rounded-2xl hover:border-emerald-500/50 transition group"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-slate-400 text-sm font-medium">Alerts</span>
+            <span className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 group-hover:scale-110 transition">🔔</span>
+          </div>
+          <p className="text-3xl font-bold text-white mt-4">3</p>
+          <p className="text-xs text-amber-400 mt-2">Unread announcements</p>
+        </Link>
+      </div>
+
+      {/* Upcoming Drive Notice */}
+      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-4">
+        <h2 className="text-xl font-bold text-white">Upcoming Campus Drives</h2>
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h3 className="font-bold text-white text-base">Google Software Engineering 2026</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Package: <span className="text-emerald-400 font-semibold">24.5 LPA</span> • Cutoff: 8.0 CGPA</p>
             </div>
-          ))}
-        </div>
-
-        {/* Upcoming Drives Table */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-          <div className="px-6 py-5 border-b border-gray-100 flex justify-between items-center">
-            <h3 className="text-lg font-semibold text-gray-900">Upcoming Placement Drives</h3>
-            <Link href="/student/drives" className="text-sm text-blue-600 hover:text-blue-800 font-medium">
-              Browse all
+            <Link
+              href="/student/placement-drives"
+              className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold transition"
+            >
+              Apply Now
             </Link>
           </div>
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Company</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Drive Date</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Apply By</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {upcomingDrives.map((drive) => (
-                  <tr key={drive.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{drive.company}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{drive.role}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{drive.date}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-red-500 font-medium">{drive.deadline}</td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <button className="text-blue-600 hover:text-blue-900 text-sm font-medium">
-                        Apply Now
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+
+          <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-between flex-wrap gap-4">
+            <div>
+              <h3 className="font-bold text-white text-base">Microsoft SDE Campus Drive</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Package: <span className="text-emerald-400 font-semibold">22.0 LPA</span> • Cutoff: 7.5 CGPA</p>
+            </div>
+            <Link
+              href="/student/placement-drives"
+              className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-xl text-xs font-semibold transition"
+            >
+              View Drive
+            </Link>
           </div>
         </div>
-
       </div>
     </div>
   );

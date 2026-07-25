@@ -1,4 +1,3 @@
-// src/app/student/layout.jsx
 'use client';
 
 import React from 'react';
@@ -9,69 +8,70 @@ export default function StudentLayout({ children }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  // Define all student routes here
+  // Exclude sidebar on student login page
+  if (pathname === '/student/login') {
+    return <>{children}</>;
+  }
+
+  // Exact 9 required sidebar items
   const studentLinks = [
     { name: 'Dashboard', path: '/student/dashboard', icon: '🏠' },
-    { name: 'My Profile', path: '/student/profile', icon: '👤' },
-    { name: 'Placement Drives', path: '/student/drives', icon: '🚀' },
+    { name: 'Profile', path: '/student/profile', icon: '👤' },
     { name: 'Companies', path: '/student/companies', icon: '🏢' },
-    { name: 'Study Materials', path: '/student/materials', icon: '📚' },
-    { name: 'Assessments', path: '/student/tests', icon: '📝' },
-    { name: 'Resume Manager', path: '/student/resume', icon: '📄' },
+    { name: 'Placement Drives', path: '/student/placement-drives', icon: '🚀' },
+    { name: 'Study Materials', path: '/student/study-materials', icon: '📚' },
+    { name: 'Assessments', path: '/student/assessments', icon: '📝' },
+    { name: 'Resume', path: '/student/resume', icon: '📄' },
+    { name: 'Notifications', path: '/student/notifications', icon: '🔔' },
   ];
 
-  // Logout Function
-  const handleLogout = () => {
-    // 1. Delete the cookie by setting its expiration date to the past
-    document.cookie = "userRole=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-    
-    // 2. Redirect back to the login page
-    router.push('/login');
+  const handleLogout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch (e) {
+      console.error(e);
+    }
+    // Delete cookies
+    document.cookie = 'userRole=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+    router.replace('/student/login');
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50 font-sans">
-      
+    <div className="flex min-h-screen bg-slate-950 text-slate-100 font-sans">
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex shrink-0">
-        <div className="h-16 flex items-center px-6 border-b border-gray-200">
-          <span className="text-xl font-bold text-blue-600">Student Portal</span>
+      <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
+        <div className="h-16 flex items-center px-6 border-b border-slate-800">
+          <div className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white mr-3">
+            S
+          </div>
+          <span className="text-lg font-bold text-white tracking-tight">Student Portal</span>
         </div>
-        
+
         <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
           {studentLinks.map((link) => {
-            const isActive = pathname.startsWith(link.path);
+            const isActive = pathname === link.path || (link.path !== '/student/dashboard' && pathname.startsWith(link.path));
             return (
               <Link
                 key={link.name}
                 href={link.path}
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive 
-                    ? 'bg-blue-50 text-blue-700' 
-                    : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all ${
+                  isActive
+                    ? 'bg-emerald-600/15 text-emerald-400 border border-emerald-500/30'
+                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
                 }`}
               >
-                <span className="text-lg">{link.icon}</span>
+                <span className="text-base">{link.icon}</span>
                 {link.name}
               </Link>
             );
           })}
         </nav>
-        
-        {/* User Info & Logout */}
-        <div className="p-4 border-t border-gray-200">
-          <div className="flex items-center gap-3 px-3 py-2 mb-2">
-            <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-700 font-bold text-sm">
-              S
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-gray-900 truncate">Student User</p>
-              <p className="text-xs text-gray-500 truncate">student@college.edu</p>
-            </div>
-          </div>
-          <button 
+
+        <div className="p-4 border-t border-slate-800">
+          <button
             onClick={handleLogout}
-            className="flex items-center gap-2 w-full px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+            className="flex items-center gap-3 w-full px-3.5 py-2.5 text-sm font-medium text-red-400 hover:bg-red-500/10 rounded-xl transition-all border border-transparent hover:border-red-500/20"
           >
             <span>🚪</span> Logout
           </button>
@@ -79,12 +79,11 @@ export default function StudentLayout({ children }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <div className="flex-1 overflow-y-auto">
+      <main className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        <div className="p-8 max-w-7xl w-full mx-auto">
           {children}
         </div>
       </main>
-      
     </div>
   );
 }
