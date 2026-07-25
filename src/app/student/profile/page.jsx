@@ -23,10 +23,23 @@ export default function StudentProfilePage() {
   });
 
   const [isEditing, setIsEditing] = useState(false);
+  const [proofFile, setProofFile] = useState(null);
+
+  // Handle generic input changes
+  const handleChange = (e) => {
+    setStudent({ ...student, [e.target.name]: e.target.value });
+  };
 
   const handleSave = () => {
+    // If editing academic details, force document upload
+    if (isEditing && !proofFile) {
+      alert("Please upload your results/marks memo as proof to update your CGPA and marks.");
+      return;
+    }
+    
     setIsEditing(false);
-    alert('Profile updated successfully!');
+    setProofFile(null); // Reset file after saving
+    alert('Profile and academic documents submitted! Changes are pending Admin verification.');
   };
 
   return (
@@ -64,7 +77,11 @@ export default function StudentProfilePage() {
               </div>
               <div>
                 <p className="text-xs text-gray-500 uppercase font-semibold">Phone</p>
-                <p className="text-sm font-medium text-gray-800">{student.phone}</p>
+                {isEditing ? (
+                  <input type="text" name="phone" value={student.phone} onChange={handleChange} className="w-full mt-1 p-1 text-sm border border-gray-300 rounded" />
+                ) : (
+                  <p className="text-sm font-medium text-gray-800">{student.phone}</p>
+                )}
               </div>
             </div>
           </div>
@@ -77,8 +94,10 @@ export default function StudentProfilePage() {
                 <label className="text-xs text-gray-500">LinkedIn</label>
                 <input 
                   type="text" 
+                  name="linkedin"
                   disabled={!isEditing}
                   value={student.linkedin} 
+                  onChange={handleChange}
                   className="w-full text-sm p-2 border border-gray-300 rounded-md bg-gray-50 disabled:bg-gray-100 disabled:text-gray-500"
                 />
               </div>
@@ -86,8 +105,10 @@ export default function StudentProfilePage() {
                 <label className="text-xs text-gray-500">GitHub</label>
                 <input 
                   type="text" 
+                  name="github"
                   disabled={!isEditing}
                   value={student.github} 
+                  onChange={handleChange}
                   className="w-full text-sm p-2 border border-gray-300 rounded-md bg-gray-50 disabled:bg-gray-100 disabled:text-gray-500"
                 />
               </div>
@@ -95,8 +116,10 @@ export default function StudentProfilePage() {
                 <label className="text-xs text-gray-500">Portfolio Website</label>
                 <input 
                   type="text" 
+                  name="portfolio"
                   disabled={!isEditing}
                   value={student.portfolio} 
+                  onChange={handleChange}
                   className="w-full text-sm p-2 border border-gray-300 rounded-md bg-gray-50 disabled:bg-gray-100 disabled:text-gray-500"
                 />
               </div>
@@ -122,25 +145,67 @@ export default function StudentProfilePage() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-              <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg text-center">
+              {/* CGPA */}
+              <div className="p-4 bg-blue-50 border border-blue-100 rounded-lg text-center flex flex-col justify-center">
                 <p className="text-xs text-blue-600 font-semibold uppercase">Current CGPA</p>
-                <p className="text-xl font-bold text-blue-800 mt-1">{student.cgpa}</p>
+                {isEditing ? (
+                  <input type="text" name="cgpa" value={student.cgpa} onChange={handleChange} className="w-full mt-2 text-center text-lg font-bold text-blue-800 bg-white border border-blue-300 rounded p-1 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                ) : (
+                  <p className="text-xl font-bold text-blue-800 mt-1">{student.cgpa}</p>
+                )}
               </div>
-              <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-center">
+              
+              {/* Backlogs */}
+              <div className="p-4 bg-red-50 border border-red-100 rounded-lg text-center flex flex-col justify-center">
                 <p className="text-xs text-red-600 font-semibold uppercase">Backlogs</p>
-                <p className="text-xl font-bold text-red-800 mt-1">{student.activeBacklogs}</p>
+                {isEditing ? (
+                  <input type="text" name="activeBacklogs" value={student.activeBacklogs} onChange={handleChange} className="w-full mt-2 text-center text-lg font-bold text-red-800 bg-white border border-red-300 rounded p-1 focus:outline-none focus:ring-1 focus:ring-red-500" />
+                ) : (
+                  <p className="text-xl font-bold text-red-800 mt-1">{student.activeBacklogs}</p>
+                )}
               </div>
-              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center">
+
+              {/* 12th / Inter */}
+              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center flex flex-col justify-center">
                 <p className="text-xs text-gray-500 font-semibold uppercase">12th / Inter</p>
-                <p className="text-xl font-bold text-gray-800 mt-1">{student.twelfthPercentage}</p>
+                {isEditing ? (
+                  <input type="text" name="twelfthPercentage" value={student.twelfthPercentage} onChange={handleChange} className="w-full mt-2 text-center text-lg font-bold text-gray-800 bg-white border border-gray-300 rounded p-1 focus:outline-none focus:ring-1 focus:ring-gray-400" />
+                ) : (
+                  <p className="text-xl font-bold text-gray-800 mt-1">{student.twelfthPercentage}</p>
+                )}
               </div>
-              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center">
+
+              {/* 10th / SSC */}
+              <div className="p-4 bg-gray-50 border border-gray-200 rounded-lg text-center flex flex-col justify-center">
                 <p className="text-xs text-gray-500 font-semibold uppercase">10th / SSC</p>
-                <p className="text-xl font-bold text-gray-800 mt-1">{student.tenthPercentage}</p>
+                {isEditing ? (
+                  <input type="text" name="tenthPercentage" value={student.tenthPercentage} onChange={handleChange} className="w-full mt-2 text-center text-lg font-bold text-gray-800 bg-white border border-gray-300 rounded p-1 focus:outline-none focus:ring-1 focus:ring-gray-400" />
+                ) : (
+                  <p className="text-xl font-bold text-gray-800 mt-1">{student.tenthPercentage}</p>
+                )}
               </div>
             </div>
-            
-            <p className="text-xs text-gray-400 mt-4 italic">* Academic details can only be updated by the Admin / Placement Cell.</p>
+
+            {/* MANDATORY PROOF UPLOAD (Only visible when editing) */}
+            {isEditing ? (
+              <div className="mt-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                <p className="text-sm font-semibold text-yellow-800 mb-2 flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
+                  Proof Required for Academic Changes
+                </p>
+                <p className="text-xs text-yellow-700 mb-3">
+                  If you are updating your CGPA or marks, you must upload a scanned copy of your results/memo for admin verification.
+                </p>
+                <input 
+                  type="file" 
+                  accept=".pdf,.jpg,.jpeg,.png"
+                  onChange={(e) => setProofFile(e.target.files[0])}
+                  className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-yellow-100 file:text-yellow-700 hover:file:bg-yellow-200 cursor-pointer"
+                />
+              </div>
+            ) : (
+              <p className="text-xs text-gray-400 mt-4 italic">* Academic details require admin verification via uploaded proof.</p>
+            )}
           </div>
 
           {/* Technical Skills */}
