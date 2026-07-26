@@ -3,118 +3,185 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { GraduationCap, Mail, Lock, ArrowRight, AlertCircle, Loader2, Eye, EyeOff, School, Info, KeyRound } from 'lucide-react';
 
 export default function StudentLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const [formData, setFormData] = useState({
+    email: '',
+    password: '',
+  });
 
-  const handleLogin = async (e) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setError('');
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (!formData.email.trim()) {
+      setError('Invalid Email');
+      return;
+    }
+    if (!formData.password) {
+      setError('Invalid Password');
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const res = await fetch('/api/auth/login', {
+      const res = await fetch('/api/auth/student-login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email,
-          password,
-          expectedRole: 'student',
+          email: formData.email.trim(),
+          password: formData.password,
         }),
       });
 
       const data = await res.json();
 
       if (!res.ok || !data.success) {
-        setError(data.message || 'Invalid email or password');
+        setError(data.message || 'Login failed');
         setLoading(false);
-        return; // NEVER redirect on failure!
+        return;
       }
 
-      // Successful authentication -> redirect ONLY to /student/dashboard
-      router.replace('/student/dashboard');
+      // Redirect to Student Dashboard
+      router.push('/student/dashboard');
     } catch (err) {
-      setError(err.message || 'An unexpected error occurred. Please try again.');
+      console.error(err);
+      setError('Server connection failed. Please try again.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none" />
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 relative overflow-hidden font-sans">
+      {/* Background Glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] bg-blue-600/10 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="w-full max-w-md bg-slate-900/90 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl shadow-2xl relative z-10">
+      {/* Top Header Link */}
+      <div className="max-w-md w-full mx-auto pt-4 relative z-10 flex items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
+          &larr; Return to Portal Directory
+        </Link>
+        <div className="flex items-center gap-1.5 text-[11px] text-blue-400 font-semibold bg-slate-900/80 px-3 py-1 rounded-full border border-slate-800">
+          <School className="w-3.5 h-3.5 text-blue-400" />
+          <span>Student Placement Workspace</span>
+        </div>
+      </div>
+
+      {/* Main Login Card */}
+      <div className="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-8 shadow-2xl relative z-10 mx-auto my-6">
+        {/* College Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex p-3 rounded-2xl bg-emerald-500/10 text-emerald-400 mb-3 border border-emerald-500/20">
-            <svg className="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0112 20.055a11.952 11.952 0 01-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            </svg>
+          <div className="w-16 h-16 bg-gradient-to-tr from-blue-600/20 to-cyan-600/20 border border-blue-500/30 rounded-2xl flex items-center justify-center text-blue-400 mx-auto mb-4 shadow-xl shadow-blue-600/20">
+            <GraduationCap className="w-9 h-9" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Student Portal</h1>
-          <p className="text-slate-400 text-sm mt-1">Access your campus placement dashboard</p>
+          <div className="text-[10px] text-blue-400 font-bold uppercase tracking-wider mb-1">
+            Department of Training & Placement
+          </div>
+          <h1 className="text-2xl font-extrabold text-white">Student Candidate Login</h1>
+          <p className="text-slate-400 text-xs mt-1">Sign in with your TPO-assigned college credentials</p>
         </div>
 
+        {/* Error Alert Box */}
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm flex items-start gap-3">
-            <svg className="w-5 h-5 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold flex items-start gap-3">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Student Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@college.edu"
-              className="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
-              required
-            />
+            <label className="block text-xs font-semibold text-slate-300 mb-1.5">College Student Email ID</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="student@college.edu"
+                className="w-full bg-slate-950/90 border border-slate-800 focus:border-blue-500 rounded-xl py-3 pl-10 pr-4 text-xs text-white placeholder-slate-500 focus:outline-none transition-all shadow-inner"
+              />
+            </div>
           </div>
 
+          {/* Password with Forgot Password link */}
           <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-4 py-3 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition"
-              required
-            />
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-semibold text-slate-300">Password</label>
+              <Link
+                href="/forgot-password"
+                className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 hover:underline flex items-center gap-1"
+              >
+                <KeyRound className="w-3 h-3" />
+                <span>Forgot Password?</span>
+              </Link>
+            </div>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Enter password"
+                className="w-full bg-slate-950/90 border border-slate-800 focus:border-blue-500 rounded-xl py-3 pl-10 pr-10 text-xs text-white placeholder-slate-500 focus:outline-none transition-all shadow-inner"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
+          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-600 shadow-lg shadow-emerald-600/30 transition disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-4 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-500 hover:to-cyan-500 text-white text-xs font-bold rounded-xl shadow-lg shadow-blue-600/25 transition-all disabled:opacity-50 mt-2"
           >
             {loading ? (
               <>
-                <svg className="animate-spin h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                </svg>
-                <span>Authenticating...</span>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Authenticating Candidate...</span>
               </>
             ) : (
-              <span>Login as Student</span>
+              <>
+                <span>Login to Student Workspace</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
             )}
           </button>
         </form>
 
-        <div className="mt-8 pt-6 border-t border-slate-800 text-center text-xs text-slate-400">
-          <Link href="/" className="hover:text-white transition">← Back to Portal Selection</Link>
+        {/* Institutional TPO Notice */}
+        <div className="mt-6 p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 flex items-start gap-2.5">
+          <Info className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
+          <span>
+            Student accounts are provisioned exclusively by the Placement Admin (TPO). If you forgot your password, click <Link href="/forgot-password" className="text-blue-400 font-bold hover:underline">Forgot Password</Link> to verify your registered mobile number via OTP.
+          </span>
         </div>
+      </div>
+
+      {/* Footer */}
+      <div className="text-center text-[11px] text-slate-500 pb-2 relative z-10">
+        College Training & Placement Portal &bull; Official TPO Cell
       </div>
     </div>
   );

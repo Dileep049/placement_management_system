@@ -1,37 +1,45 @@
 'use client';
 
-const studentTests = [
-  { id: 1, title: 'National Qualification Test (NQT) Mock Assessment', duration: '90 Mins', questions: 60, status: 'Ready to Start' },
-  { id: 2, title: 'Data Structures & Algorithms Technical Round', duration: '60 Mins', questions: 3, status: 'Ready to Start' },
-  { id: 3, title: 'Quantitative Aptitude & Verbal Reasoning', duration: '45 Mins', questions: 40, status: 'Completed (Score: 88%)' },
-];
+import { useState } from 'react';
+import { CheckSquare, Clock, ArrowRight } from 'lucide-react';
 
 export default function StudentAssessmentsPage() {
+  const [assessments] = useState([
+    { _id: '1', title: 'Data Structures & Algorithms Mock Test 1', duration: 60, questions: 30, marks: 100, status: 'Active' },
+    { _id: '2', title: 'SQL & Database Design Assessment', duration: 45, questions: 25, marks: 50, status: 'Active' },
+    { _id: '3', title: 'General Aptitude & Reasoning Evaluation', duration: 30, questions: 20, marks: 50, status: 'Active' },
+  ]);
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">Assessments & Mock Tests</h1>
-        <p className="text-slate-400 text-sm mt-0.5">Practice online coding tests and campus aptitude exams</p>
+    <div className="space-y-6 font-sans">
+      <div className="bg-slate-900/70 backdrop-blur-xl p-6 rounded-2xl border border-slate-800 shadow-xl">
+        <h1 className="text-xl font-bold text-white flex items-center gap-2">
+          <CheckSquare className="w-6 h-6 text-blue-400" />
+          <span>Technical Mock Assessments</span>
+        </h1>
+        <p className="text-xs text-slate-400 mt-1">Take practice assessments to prepare for company technical rounds.</p>
       </div>
 
       <div className="space-y-4">
-        {studentTests.map((t) => (
-          <div key={t.id} className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between flex-wrap gap-4">
-            <div className="space-y-1">
-              <h3 className="font-bold text-white text-lg">{t.title}</h3>
-              <p className="text-xs text-slate-400">
-                Duration: <span className="text-slate-200">{t.duration}</span> • Questions: {t.questions}
-              </p>
+        {assessments.map((ass) => (
+          <div key={ass._id} className="bg-slate-900/70 backdrop-blur-xl border border-slate-800 rounded-2xl p-6 shadow-xl flex items-center justify-between hover:border-slate-700 transition-colors">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-blue-600/20 border border-blue-500/30 flex items-center justify-center text-blue-400 shrink-0">
+                <CheckSquare className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-white mb-1">{ass.title}</h3>
+                <div className="flex items-center gap-3 text-xs text-slate-400">
+                  <span className="flex items-center gap-1"><Clock className="w-3.5 h-3.5 text-slate-500" /> {ass.duration} Mins</span>
+                  <span>&bull; {ass.questions} Questions</span>
+                  <span>&bull; {ass.marks} Marks</span>
+                </div>
+              </div>
             </div>
-            {t.status.includes('Completed') ? (
-              <span className="px-4 py-2 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-xl text-xs font-semibold">
-                {t.status}
-              </span>
-            ) : (
-              <button className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-lg transition">
-                Start Test Now
-              </button>
-            )}
+            <button className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-blue-600/25 transition-all">
+              <span>Start Assessment</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         ))}
       </div>

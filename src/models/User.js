@@ -1,42 +1,7 @@
 import mongoose from 'mongoose';
+import Admin from './Admin';
+import Student from './Student';
 
-const UserSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: [true, 'Name is required'],
-      trim: true,
-    },
-    email: {
-      type: String,
-      required: [true, 'Email is required'],
-      unique: true,
-      lowercase: true,
-      trim: true,
-    },
-    password: {
-      type: String,
-      required: [true, 'Password is required'],
-    },
-    role: {
-      type: String,
-      enum: ['admin', 'student'],
-      default: 'student',
-    },
-    rollNo: {
-      type: String,
-      trim: true,
-    },
-    branch: {
-      type: String,
-      trim: true,
-    },
-    cgpa: {
-      type: String,
-      trim: true,
-    },
-  },
-  { timestamps: true }
-);
-
-export default mongoose.models.User || mongoose.model('User', UserSchema);
+// Unified helper export for legacy compatibility if needed
+export { Admin, Student };
+export default mongoose.models.User || mongoose.models.Student || mongoose.models.Admin;

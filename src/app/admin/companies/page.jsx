@@ -1,43 +1,59 @@
 'use client';
 
 import { useState } from 'react';
-
-const mockCompanies = [
-  { id: 1, name: 'Google', sector: 'Product / IT', package: '24 LPA', location: 'Hyderabad / Bangalore', status: 'Active recruiter' },
-  { id: 2, name: 'Microsoft', sector: 'Cloud & Software', package: '22 LPA', location: 'Hyderabad', status: 'Active recruiter' },
-  { id: 3, name: 'Amazon', sector: 'E-Commerce / AWS', package: '28 LPA', location: 'PAN India', status: 'Drive Scheduled' },
-  { id: 4, name: 'TCS Digital', sector: 'IT Services', package: '7.5 LPA', location: 'PAN India', status: 'Registration Open' },
-  { id: 5, name: 'Infosys Power Programmer', sector: 'Software', package: '9.5 LPA', location: 'Bangalore', status: 'Shortlisting' },
-];
+import { Building2, Plus, Globe, MapPin, Briefcase, ExternalLink } from 'lucide-react';
 
 export default function AdminCompaniesPage() {
-  const [companies] = useState(mockCompanies);
+  const [companies] = useState([
+    { _id: '1', name: 'Google', industry: 'Technology', location: 'Mountain View, CA', package: '$120K - $150K', drivesCount: 4, status: 'Active' },
+    { _id: '2', name: 'Microsoft', industry: 'Cloud & Software', location: 'Redmond, WA', package: '$110K - $140K', drivesCount: 3, status: 'Active' },
+    { _id: '3', name: 'Goldman Sachs', industry: 'Investment Banking', location: 'New York, NY', package: '$100K - $130K', drivesCount: 2, status: 'Active' },
+    { _id: '4', name: 'Amazon', industry: 'E-Commerce & AWS', location: 'Seattle, WA', package: '$115K - $145K', drivesCount: 5, status: 'Active' },
+  ]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
+    <div className="space-y-6 font-sans">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/70 backdrop-blur-xl p-6 rounded-2xl border border-slate-800 shadow-xl">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Partner Companies</h1>
-          <p className="text-slate-400 text-sm mt-0.5">Manage recruiting corporate partners and company profiles</p>
+          <h1 className="text-xl font-bold text-white flex items-center gap-2">
+            <Building2 className="w-6 h-6 text-indigo-400" />
+            <span>Recruiting Partner Companies</span>
+          </h1>
+          <p className="text-xs text-slate-400 mt-1">Manage corporate relations and recruitment partners.</p>
         </div>
-        <button className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold shadow-lg shadow-blue-600/30 transition">
-          + Add Company
+        <button className="inline-flex items-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl shadow-lg shadow-indigo-600/25 transition-all">
+          <Plus className="w-4 h-4" />
+          <span>Add New Company</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {companies.map((c) => (
-          <div key={c.id} className="bg-slate-900 border border-slate-800 p-6 rounded-2xl hover:border-slate-700 transition space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-xl font-bold text-white">{c.name}</span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                {c.status}
-              </span>
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {companies.map((comp) => (
+          <div key={comp._id} className="bg-slate-900/70 backdrop-blur-xl border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between hover:border-slate-700 transition-colors">
+            <div>
+              <div className="w-12 h-12 rounded-2xl bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-300 font-bold text-lg mb-4">
+                {comp.name.charAt(0)}
+              </div>
+              <h3 className="text-base font-bold text-white mb-1">{comp.name}</h3>
+              <p className="text-xs text-indigo-400 font-medium mb-3">{comp.industry}</p>
+
+              <div className="space-y-2 text-xs text-slate-400 mb-6">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <span>{comp.location}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Briefcase className="w-3.5 h-3.5 text-slate-500" />
+                  <span>Package: <strong className="text-white">{comp.package}</strong></span>
+                </div>
+              </div>
             </div>
-            <div className="text-xs text-slate-400 space-y-1">
-              <p><strong className="text-slate-300">Sector:</strong> {c.sector}</p>
-              <p><strong className="text-slate-300">Package Range:</strong> <span className="text-emerald-400 font-semibold">{c.package}</span></p>
-              <p><strong className="text-slate-300">Locations:</strong> {c.location}</p>
+
+            <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-xs">
+              <span className="text-slate-400 font-semibold">{comp.drivesCount} Drives Conducted</span>
+              <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                {comp.status}
+              </span>
             </div>
           </div>
         ))}
